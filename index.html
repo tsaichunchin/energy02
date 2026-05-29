@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>綠能守護者：醫院碳中和挑戰賽</title>
+    <style>
+        /* 原生 CSS：確保無外部網路依賴，100% 完美呈現精美高質感介面 */
+        body {
+            background-color: #0c0a09;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .game-card {
+            max-width: 480px;
+            width: 100%;
+            background-color: #1c1917;
+            border: 1px solid #2e2a24;
+            border-radius: 28px;
+            padding: 20px;
+            text-align: center;
+            box-sizing: border-box;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        h1 {
+            font-size: 24px;
+            margin: 0 0 5px 0;
+            font-weight: 900;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            font-size: 11px;
+            color: #a8a29e;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        /* 儀表板：將醫院碳排放與電量擬人化為生命體徵 */
+        .dashboard {
+            background-color: #0c0a09;
+            border: 1px solid #2e2a24;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .db-item {
+            flex: 1;
+            text-align: center;
+        }
+        .db-label {
+            font-size: 10px;
+            color: #78716c;
+            display: block;
+            margin-bottom: 3px;
+            font-weight: bold;
+        }
+        .db-val {
+            font-size: 22px;
+            font-weight: 900;
+            font-family: monospace;
+        }
+        .c-green { color: #4ade80; }
+        .c-red { color: #f87171; }
+        .c-yellow { color: #fbbf24; }
+        
+        /* 傳送帶與當前資源展示區 */
+        .belt-area {
+            background-color: #141210;
+            border: 2px dashed #44403c;
+            border-radius: 20px;
+            height: 140px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-sizing: border-box;
+        }
+        .belt-label {
+            position: absolute;
+            top: 8px;
+            font-size: 9px;
+            color: #57534e;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        /* 發光資源卡 */
+        .resource-card {
+            background-color: #292524;
+            border: 2px solid #57534e;
+            border-radius: 16px;
+            padding: 15px;
+            width: 80%;
+            max-width: 250px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            animation: card-appear 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* 初始啟動按鈕專屬樣式 */
+        .interactive-card {
+            cursor: pointer;
+            border-color: #4ade80 !important;
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.4);
+        }
+        .interactive-card:hover {
+            transform: scale(1.05);
+            background-color: #34302e;
+        }
+        @keyframes card-appear {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .res-icon {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        .res-name {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+        .res-desc {
+            font-size: 10px;
+            color: #a8a29e;
+        }
+
+        /* 雙桶分類按鈕區 */
+        .buckets-grid {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .bucket-btn {
+            flex: 1;
+            padding: 20px 10px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            font-weight: 900;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s;
+        }
+        .btn-renewable {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            box-shadow: 0 6px 0 #14532d;
+        }
+        .btn-renewable:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #14532d;
+        }
+        .btn-nonrenewable {
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            box-shadow: 0 6px 0 #7c2d12;
+        }
+        .btn-nonrenewable:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #7c2d12;
+        }
+        .bucket-btn:disabled {
+            background: #44403c !important;
+            box-shadow: none !important;
+            cursor: not-allowed;
+            transform: none !important;
+            color: #78716c;
+        }
+
+        /* 提示導引盒 */
+        .tip-box {
+            background-color: rgba(0,0,0,0.25);
+            border: 1px solid #2e2a24;
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            color: #a8a29e;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        /* 全螢幕結算遮罩 */
+        .pop-mask {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .pop-content {
+            background-color: #1c1917;
+            border: 1px solid #44403c;
+            border-radius: 24px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .pop-title {
+            font-size: 26px;
+            font-weight: 900;
+            margin: 0 0 15px 0;
+        }
+        .pop-body {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e7e5e4;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .pop-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #14532d;
+        }
+        .pop-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #14532d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        <h1>綠能守護者</h1>
+        <div class="subtitle">🏥 醫護跨領域：維持綠色醫院生命體徵！</div>
+
+        <!-- 醫院生命體徵監測儀 -->
+        <div class="dashboard">
+            <div class="db-item">
+                <span class="db-label">💚 綠能積分</span>
+                <div class="db-val c-green" id="db-score">0</div>
+            </div>
+            <div class="db-item" style="border-left: 1px solid #2e2a24; border-right: 1px solid #2e2a24;">
+                <span class="db-label">🔋 醫院總電量</span>
+                <div class="db-val c-blue" id="db-power" style="color: #38bdf8;">0%</div>
+            </div>
+            <div class="db-item">
+                <span class="db-label">🚨 醫院碳排量</span>
+                <div class="db-val c-red" id="db-carbon">0 ppm</div>
+            </div>
+        </div>
+
+        <!-- 資源傳送帶 -->
+        <div class="belt-area" id="belt">
+            <span class="belt-label">⚡ 待分類資源傳送帶 ⚡</span>
+            <!-- 當前顯示資源卡片 -->
+            <div class="resource-card" id="res-card">
+                <div class="res-icon" id="res-icon">💡</div>
+                <div class="res-name" id="res-name">遊戲載入中</div>
+                <div class="res-desc" id="res-desc">請點擊下方按鈕開始</div>
+            </div>
+        </div>
+
+        <!-- 雙向分類按鈕（雙桶） -->
+        <div class="buckets-grid">
+            <button class="bucket-btn btn-renewable" id="btn-renew" onclick="classify(true)">
+                <span>♻️ 再生能源</span>
+                <span style="font-size: 9px; font-weight: normal; opacity: 0.8;">(可循環、低碳排)</span>
+            </button>
+            <button class="bucket-btn btn-nonrenewable" id="btn-nonrenew" onclick="classify(false)">
+                <span>🔥 非再生能源</span>
+                <span style="font-size: 9px; font-weight: normal; opacity: 0.8;">(會枯竭、高碳排)</span>
+            </button>
+        </div>
+
+        <!-- 引導提示框 -->
+        <div class="tip-box">
+            <b style="color: #4ade80;">🏥 綠色醫院經營守則：</b><br>
+            將資源分類到正確的槽中。注意！<b>「非再生能源」</b>發電量極大，能幫醫院快速補充 <b>🔋電量</b>，但其高昂的 <b>🚨碳排放</b> 會讓醫院陷入超載警報！請靈活調配資源，在電量充滿至 100% 的同時，設法控制碳排放不爆表！
+        </div>
+    </div>
+
+    <!-- 遊戲結算反思彈窗 -->
+    <div class="pop-mask" id="pop-mask">
+        <div class="pop-content">
+            <h2 class="pop-title" id="pop-title">結算報告</h2>
+            <div class="pop-body" id="pop-text">報告內容</div>
+            <button class="pop-btn" id="pop-action-btn" onclick="resetGame()">再次挑戰</button>
+        </div>
+    </div>
+
+    <script>
+        // 完全降級為傳統 ES5 語法並採用原生 Web Audio，確保 100% 執行與播放不卡死
+        var audioCtx = null;
+        var score = 0;
+        var power = 30; // 醫院初始電量
+        var carbon = 150; // 醫院初始碳排
+        var currentResourceIndex = 0;
+        var isGameStarted = false;
+
+        // 初始化音訊
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 解鎖聲音防呆
+        document.addEventListener('click', function() { initAudio(); });
+        document.addEventListener('touchstart', function() { initAudio(); });
+
+        // 嗶嗶提示音
+        function playSfx(freq, type, length) {
+            if (!audioCtx) return;
+            try {
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                osc.type = type || "sine";
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (length || 0.08));
+                osc.start();
+                osc.stop(audioCtx.currentTime + (length || 0.08));
+            } catch(e) {}
+            if (navigator.vibrate) { navigator.vibrate(20); }
+        }
+
+        // 資源題庫 (包含 icon、名稱、說明、是否為再生能源、對電量與碳排的影響)
+        var resourceDatabase = [
+            { icon: "☀️", name: "太陽能光電板", desc: "吸收陽光發電。發電溫和，碳排放為 0。", isRenewable: true, pAdd: 10, cAdd: 0 },
+            { icon: "🪨", name: "燃煤火力發電", desc: "燃燒大量煤炭。發電極大，但會產生恐怖碳排放！", isRenewable: false, pAdd: 35, cAdd: 80 },
+            { icon: "💨", name: "海岸風力發電機", desc: "利用海風推動葉片。發電中等，綠色零排放。", isRenewable: true, pAdd: 12, cAdd: 0 },
+            { icon: "🛢️", name: "燃油緊急發電機", desc: "燃燒重油發電。大停電的救星，但排煙極毒。", isRenewable: false, pAdd: 25, cAdd: 60 },
+            { icon: "♨️", name: "溫泉地熱發電", desc: "抽取地熱蒸氣發電。24小時穩定且完全無碳。", isRenewable: true, pAdd: 15, cAdd: 0 },
+            { icon: "💨", name: "天然氣複循環發電", desc: "低煤排氣，雖然比燃煤乾淨，但依然會產生碳排。", isRenewable: false, pAdd: 20, cAdd: 35 },
+            { icon: "💧", name: "高山水力發電", desc: "利用水流重力位能發電。零碳排放且反應迅速。", isRenewable: true, pAdd: 15, cAdd: 0 },
+            { icon: "⚛️", name: "核能發電", desc: "效率驚人且無二氧化碳。但燃料棒會耗盡，屬於非再生能源。", isRenewable: false, pAdd: 40, cAdd: 5 },
+            { icon: "🌿", name: "廢棄物生質能", desc: "回收有機廢棄物發酵發電。屬於生質循環再生資源。", isRenewable: true, pAdd: 8, cAdd: 0 },
+            { icon: "🌊", name: "潮汐與波浪能", desc: "利用海浪起伏與重力發電。100%潔淨，完全無碳。", isRenewable: true, pAdd: 10, cAdd: 0 }
+        ];
+
+        // 點擊卡片啟動遊戲
+        function handleStartClick() {
+            if (!isGameStarted) {
+                initAudio();
+                startGame();
+            }
+        }
+
+        // 遊戲啟動或重設
+        function startGame() {
+            score = 0;
+            power = 30;
+            carbon = 150;
+            isGameStarted = true;
+            
+            document.getElementById('btn-renew').disabled = false;
+            document.getElementById('btn-nonrenew').disabled = false;
+            document.getElementById('pop-mask').style.display = 'none';
+
+            // 關閉開始功能
+            var card = document.getElementById('res-card');
+            card.className = "resource-card";
+            card.onclick = null;
+
+            updateUI();
+            nextQuestion();
+        }
+
+        function updateUI() {
+            document.getElementById('db-score').innerText = score;
+            document.getElementById('db-power').innerText = power + "%";
+            document.getElementById('db-carbon').innerText = carbon + " ppm";
+
+            // 碳排過載預警：超過 300 ppm 顯示紅色警報
+            var carbonLabel = document.getElementById('db-carbon');
+            if (carbon >= 300) {
+                carbonLabel.style.color = "#f87171";
+                carbonLabel.style.animation = "alert-glow 0.4s infinite alternate";
+            } else {
+                carbonLabel.style.color = "#ef4444";
+                carbonLabel.style.animation = "none";
+            }
+        }
+
+        // 抽下一題
+        function nextQuestion() {
+            currentResourceIndex = Math.floor(Math.random() * resourceDatabase.length);
+            var item = resourceDatabase[currentResourceIndex];
+            
+            document.getElementById('res-icon').innerText = item.icon;
+            document.getElementById('res-name').innerText = item.name;
+            document.getElementById('res-desc').innerText = item.desc;
+        }
+
+        // 分類決策執行
+        function classify(playerChooseRenewable) {
+            if (!isGameStarted) return;
+            initAudio();
+
+            var item = resourceDatabase[currentResourceIndex];
+            var isCorrect = (item.isRenewable === playerChooseRenewable);
+
+            if (isCorrect) {
+                // 分類正確：得分，並且累積發電量，碳排增加（如果是化石燃料）
+                score += 10;
+                power += item.pAdd;
+                carbon += item.cAdd;
+                playSfx(1000, "triangle", 0.08); // 正確音
+            } else {
+                // 分類錯誤：扣分，並且因為分類混亂導致碳排暴增，電能折損
+                score = Math.max(0, score - 5);
+                carbon += 40; // 分類出錯產生的額外環境污染
+                playSfx(250, "sawtooth", 0.15); // 錯誤音
+            }
+
+            // 電量上限封頂
+            if (power > 100) power = 100;
+
+            updateUI();
+
+            // 檢查勝負臨界條件
+            checkGameStatus();
+
+            if (isGameStarted) {
+                nextQuestion();
+            }
+        }
+
+        // 檢查醫院生命體徵狀態
+        function checkGameStatus() {
+            // 失敗條件：碳排量超過 400 ppm (醫院過載，病房空氣惡化)
+            if (carbon >= 400) {
+                isGameStarted = false;
+                playSfx(120, "sawtooth", 0.5);
+                showResult(false, "<b>🏥 醫院碳排大過載！環境崩潰！</b><br><br><b>臨床護理檢討報告：</b><br>你因為大量且高頻率地使用『🔴非再生化石燃料』，雖然醫院發電量一度很充足，但碳排放高達 <b>" + carbon + " ppm</b>，引發了嚴重的環境公害，醫院被迫停機整頓！<br><br>請重新挑戰，記住：雖然非再生能源電力猛烈，但必須穿插搭配使用『🟢零碳再生能源』來平衡二氧化碳排放，這才是永續的醫護綠色醫院管理！");
+            } 
+            // 勝利條件：電量達到 100% 且碳排安全
+            else if (power >= 100) {
+                isGameStarted = false;
+                playSfx(880, "sine", 0.3);
+                showResult(true, "<b>🏆 成功守護醫院！達成綠色碳中和！</b><br><br><b>醫院經營卓越評語：</b><br>太棒了！你是一位完美的綠色醫院守護者！你成功將醫院的電量充飽至 <b>100%</b>，且將碳排控制在安全限度內（當前僅 <b>" + carbon + " ppm</b>）！<br><br><b>護理能量反思：</b><br>這款遊戲讓我們深刻理解：再生能源（如太陽能、風能）是綠色永續的基石；非再生能源雖然好用但代價高昂。在臨床上『節約能源』，本質上就是在為地球減少碳排損耗！恭喜通關！");
+            }
+        }
+
+        function showResult(isWin, text) {
+            document.getElementById('btn-renew').disabled = true;
+            document.getElementById('btn-nonrenew').disabled = true;
+            
+            document.getElementById('pop-mask').style.display = 'flex';
+            document.getElementById('pop-title').innerText = isWin ? "🏆 挑戰成功" : "🚨 經營失敗";
+            document.getElementById('pop-title').style.color = isWin ? "#4ade80" : "#f87171";
+            document.getElementById('pop-text').innerHTML = text;
+            document.getElementById('pop-action-btn').innerText = isWin ? "再次完美守護" : "重新重整醫院";
+        }
+
+        function resetGame() {
+            // 重新初始化卡片開始按鈕狀態
+            var card = document.getElementById('res-card');
+            card.className = "resource-card interactive-card";
+            card.onclick = handleStartClick;
+            
+            document.getElementById('res-icon').innerText = "🎮";
+            document.getElementById('res-name').innerText = "點擊此處開始遊戲";
+            document.getElementById('res-desc').innerText = "啟動綠能守護挑戰！";
+
+            score = 0;
+            power = 30;
+            carbon = 150;
+            isGameStarted = false;
+
+            document.getElementById('btn-renew').disabled = true;
+            document.getElementById('btn-nonrenew').disabled = true;
+            document.getElementById('pop-mask').style.display = 'none';
+
+            updateUI();
+        }
+
+        // 初始化
+        window.onload = function() {
+            var card = document.getElementById('res-card');
+            card.className = "resource-card interactive-card";
+            card.onclick = handleStartClick;
+            
+            document.getElementById('res-icon').innerText = "🎮";
+            document.getElementById('res-name').innerText = "點擊此處開始遊戲";
+            document.getElementById('res-desc').innerText = "啟動綠能守護挑戰！";
+            
+            document.getElementById('btn-renew').disabled = true;
+            document.getElementById('btn-nonrenew').disabled = true;
+        };
+    </script>
+</body>
+</html>
